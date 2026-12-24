@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-font="md">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>數字變變變 × AI 位值對決 v9.0 奇幻數字森林樂園</title>
+<style>
+  /* ==========================================================================
+     1. 奇幻數字森林樂園設計系統 × 大字體流體排版（預設即大字）
+     ========================================================================== */
+  :root {
+    --bg-cream: #FFFDF6;
+    --bg-sky: #F4FAFF;
+    --surface: #FFFFFF;
+    --surface-wood: #FDF5E6;
+    --border-wood: #DFC9A6;
+    --border-deep: #C4A77D;
+    --text-main: #282C37;
+    --text-muted: #5F6675;
+
+    /* 108 課綱四位值高對比溫潤色系 */
+    --pv0: #E6534E; --pv0-light: #FFF1F0; --pv0-dark: #AD2B27; /* 千位紅 */
+    --pv1: #F08722; --pv1-light: #FFF6EB; --pv1-dark: #B35606; /* 百位橘 */
+    --pv2: #28A965; --pv2-light: #EDFAF2; --pv2-dark: #167541; /* 十位綠 */
+    --pv3: #2882E6; --pv3-light: #EDF5FF; --pv3-dark: #1555A3; /* 個位藍 */
+
+    --indigo: #5559E0; --indigo-dark: #373AB0;
+    --purple: #8454F2; --purple-dark: #5C30C2;
+    --amber: #F5AE24;  --amber-dark: #BA7A06;
+
+    --radius-xl: 20px;
+    --radius-lg: 15px;
+    --radius-md: 12px;
+    /* 基礎字級整體上調一階（預設標準即清晰大字） */
+    --fs-base: clamp(16px, 1.15vw, 18.5px);
+  }
+
+  html[data-font="sm"] { --fs-base: clamp(14.5px, 1.02vw, 16.5px); }
+  html[data-font="md"] { --fs-base: clamp(16px, 1.15vw, 18.5px); }
+  html[data-font="lg"] { --fs-base: clamp(18.5px, 1.35vw, 22px); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: var(--fs-base); height: 100%; }
+
+  body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100dvh;
+    overflow: hidden;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-cream) 58%, #F4F9EC 100%);
+    color: var(--text-main);
+    line-height: 1.32;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  /* 大屏巨字或矮窄螢幕自動開放安全滾動，按鈕絕不裁切 */
+  html[data-font="lg"] body { height: auto; min-height: 100dvh; overflow-y: auto; }
+  @media (max-height: 630px), (max-width: 920px) {
+    body { height: auto; min-height: 100dvh; overflow-y: auto; }
+  }
+
+  button, input { font-family: inherit; }
+
+  /* 奇幻森林背景裝飾層（雲朵、遠山、閃星） */
+  .forest-bg-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  @keyframes cloudDrift {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(22px); }
+  }
+  @keyframes twinkleStar {
+    0%, 100% { opacity: 0.35; transform: scale(0.9); }
+    50% { opacity: 0.95; transform: scale(1.12); }
+  }
+  @keyframes gentleFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes blinkEye {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.12); }
+  }
+  .cloud-anim { animation: cloudDrift 9s ease-in-out infinite; }
+  .star-anim  { animation: twinkleStar 3.4s ease-in-out infinite; }
+  .svg-float  { animation: gentleFloat 3.1s ease-in-out infinite; }
+  .svg-eye    { transform-box: fill-box; transform-origin: center; animation: blinkEye 4s infinite; }
+
+  /* ==========================================================================
+     2. Duolingo 風 3D 厚底按壓按鈕與彩色關鍵字膠囊
+     ========================================================================== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0 0.95rem; min-height: 2.4rem;
+    font-size: 0.96rem; font-weight: 900;
+    border-radius: var(--radius-md);
+    border: 2px solid transparent; border-bottom-width: 5px;
+    cursor: pointer; user-select: none;
+    transition: transform 0.08s ease, border-bottom-width 0.08s ease, filter 0.12s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.04); }
+  .btn:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 2px; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.25); }
+
+  .btn-sm { min-height: 2.05rem; padding: 0 0.72rem; font-size: 0.88rem; border-bottom-width: 4px; }
+  .btn-lg { min-height: 2.75rem; padding: 0 1.3rem; font-size: 1.06rem; border-radius: var(--radius-lg); }
+
+  .btn-red    { background: var(--pv0); color: #FFF; border-color: var(--pv0-dark); }
+  .btn-orange { background: var(--pv1); color: #FFF; border-color: var(--pv1-dark); }
+  .btn-green  { background: var(--pv2); color: #FFF; border-color: var(--pv2-dark); }
+  .btn-blue   { background: var(--pv3); color: #FFF; border-color: var(--pv3-dark); }
+  .btn-indigo { background: var(--indigo); color: #FFF; border-color: var(--indigo-dark); }
+  .btn-purple { background: var(--purple); color: #FFF; border-color: var(--purple-dark); }
+  .btn-amber  { background: #FFD25A; color: #282C37; border-color: var(--amber-dark); }
+  .btn-slate  { background: #FFFFFF; color: var(--text-main); border-color: #B6AA94; }
+
+  .kw-pill {
+    display: inline-block; padding: 1px 9px; border-radius: 999px;
+    font-weight: 900; font-size: 0.96em; margin: 0 2px;
+    border: 2px solid rgba(0,0,0,0.12);
+  }
+  .kw-max  { background: #FFE2E0; color: var(--pv0-dark); border-color: var(--pv0); }
+  .kw-min  { background: #DFF0FF; color: var(--pv3-dark); border-color: var(--pv3); }
+  .kw-unit { background: #FFF2C6; color: #7C4A0E; border-color: var(--amber); }
+
+  /* ==========================================================================
+     3. 頂部常駐導覽列（含超大 3D 回首頁、表徵切換、閃卡冊、三段字體）
+     ========================================================================== */
+  .top-nav {
+    height: 58px; flex-shrink: 0; position: relative; z-index: 120;
+    background: rgba(255, 251, 240, 0.95);
+    border-bottom: 3px solid var(--border-wood);
+    padding: 4px clamp(8px, 1vw, 16px);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .nav-left, .nav-right { display: flex; align-items: center; gap: 6px; }
+  .brand-badge {
+    display: flex; align-items: center; gap: 7px;
+    background: linear-gradient(135deg, #FFF5DC 0%, #FFE6B8 100%);
+    border: 2px solid #EAB96A; border-bottom: 4px solid #CF9844;
+    border-radius: 999px; padding: 3px 13px 3px 6px; cursor: pointer; user-select: none;
+  }
+  .brand-text { font-size: 1.02rem; font-weight: 900; color: #6E3F0D; white-space: nowrap; }
+
+  .home-big-btn {
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 16px; border-radius: 999px;
+    background: linear-gradient(180deg, #FFE285 0%, #F5AE24 100%);
+    color: #282C37; border: 2.5px solid #C88308; border-bottom: 5px solid #9E6504;
+    font-size: 1rem; font-weight: 900; cursor: pointer; user-select: none;
+  }
+  .home-big-btn:active { transform: translateY(3px); border-bottom-width: 2px; }
+  .home-big-btn.show { display: inline-flex; }
+
+  .rep-switcher, .font-switcher {
+    display: inline-flex; background: #EDE3CE; padding: 3px;
+    border-radius: 12px; border: 2px solid #D8C8AA; gap: 2px;
+  }
+  .rep-btn, .font-btn {
+    background: transparent; color: #544D41; border: none; border-radius: 8px;
+    padding: 3px 9px; font-size: 0.86rem; font-weight: 900;
+    cursor: pointer; min-height: 31px; white-space: nowrap;
+  }
+  .rep-btn.active, .font-btn.active {
+    background: #FFFFFF; color: var(--indigo-dark); box-shadow: 0 2px 0 #BFB094;
+  }
+
+  .cardbook-btn {
+    background: linear-gradient(135deg, #FFF3B0 0%, #FFD25A 50%, #FFC043 100%);
+    color: #573305; border: 2px solid #C88308; border-bottom-width: 4px;
+  }
+
+  /* ==========================================================================
+     4. 嚴格 100dvh 主舞台與桌遊木紋牌桌容器
+     ========================================================================== */
+  main {
+    flex: 1; min-height: 0; width: 100%; position: relative; z-index: 10;
+    padding: 7px clamp(10px, 1.1vw, 16px);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  html[data-font="lg"] main { overflow: visible; }
+  @media (max-height: 630px), (max-width: 920px) { main { overflow: visible; } }
+
+  .view-section { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 7px; }
+  .view-section.active { display: flex; }
+
+  .lab-card {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2.5px solid var(--border-wood); border-bottom: 5px solid var(--border-deep);
+    border-radius: var(--radius-xl); padding: 9px 12px;
+    display: flex; flex-direction: column; min-height: 0;
+    box-shadow: 0 6px 16px rgba(120, 92, 52, 0.08);
+  }
+
+  .lr-workspace {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 47fr 53fr;
+    gap: 11px; align-items: stretch;
+  }
+
+  .giant-stage {
+    background: rgba(255, 255, 255, 0.96);
+    border: 3px solid #D8C5A3; border-bottom: 6px solid #B89F78;
+    border-radius: var(--radius-xl); padding: 9px 12px;
+    display: flex; flex-direction: column; gap: 6px; min-height: 0;
+  }
+
+  /* 合規頁尾：首頁醒目，子頁極簡單行省空間 */
+  .site-footer {
+    height: 26px; flex-shrink: 0; position: relative; z-index: 20;
+    background: #38322B; color: #F7F1E3; font-size: 0.74rem;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  body.is-home .site-footer { height: 32px; font-size: 0.8rem; background: #2F2923; }
+  .site-footer strong { color: #FFE082; margin-right: 4px; }
+
+  #confettiCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 2500;
+  }
+
+  /* ==========================================================================
+     5. 首頁：奇幻森林樂園雙分區 5 大主題插圖卡
+     ========================================================================== */
+  .home-hero-bar {
+    background: linear-gradient(90deg, #FFF7E0 0%, #FFECB8 100%);
+    border: 2.5px solid #E8C374; border-bottom: 5px solid #CFA14A;
+    border-radius: var(--radius-xl); padding: 6px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+  }
+  .owl-companion {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .owl-bubble {
+    background: #FFFFFF; border: 2px solid #E2BA68; border-radius: 14px;
+    padding: 4px 12px; font-size: 0.96rem; font-weight: 900; color: #593B10;
+  }
+
+  .home-split {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr;
+    gap: 12px; align-items: stretch;
+  }
+  .zone-panel {
+    background: rgba(255, 255, 255, 0.94); border-radius: var(--radius-xl); padding: 10px 13px;
+    border: 3px solid; border-bottom-width: 7px;
+    display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  }
+  .zone-student { border-color: #F29C99; border-bottom-color: var(--pv0); }
+  .zone-teacher { border-color: #93C2F5; border-bottom-color: var(--pv3); }
+
+  .zone-head {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2.5px dashed #E5DAC5; padding-bottom: 5px; flex-shrink: 0;
+  }
+  .zone-head h2 { margin: 0; font-size: 1.14rem; font-weight: 900; }
+
+  .home-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .home-item {
+    flex: 1; background: var(--surface-wood); border: 2.5px solid var(--border-wood);
+    border-bottom: 5px solid var(--border-deep);
+    border-radius: var(--radius-lg); padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer; transition: transform 0.08s ease, background 0.12s ease;
+  }
+  .home-item:hover { border-color: var(--indigo); background: #FFFFFF; transform: translateY(-2px); }
+  .home-item:active { transform: translateY(3px); border-bottom-width: 2px; }
+  .home-item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .home-art {
+    width: 66px; height: 66px; flex-shrink: 0;
+    background: #FFFFFF; border-radius: 15px; border: 2px solid #E5D8C0;
+    display: flex; align-items: center; justify-content: center; padding: 3px;
+  }
+  .home-tag {
+    display: inline-block; padding: 1px 9px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 900; margin-bottom: 2px;
+  }
+  .home-title { font-size: 1.08rem; font-weight: 900; color: var(--text-main); }
+  .home-sub { font-size: 0.86rem; color: var(--text-muted); font-weight: 800; }
+
+  /* ==========================================================================
+     6. 貓頭鷹博士互動列、彩色位值小屋與精緻桌遊數字卡
+     ========================================================================== */
+  .sub-tabs { display: flex; gap: 6px; flex-shrink: 0; }
+  .sub-tab-btn {
+    flex: 1; padding: 5px 8px;
+    font-size: 0.94rem; font-weight: 900; border-radius: var(--radius-md);
+    border: 2px solid var(--border-wood); border-bottom: 4px solid var(--border-deep);
+    background: #FFFFFF; color: var(--text-main); cursor: pointer;
+  }
+  .sub-tab-btn.active { background: var(--indigo); color: #FFF; border-color: var(--indigo-dark); }
+
+  .dr-owl-bar {
+    background: linear-gradient(90deg, #FFF9E6 0%, #FFF2CC 100%);
+    border: 2px solid #ECC978; border-radius: var(--radius-md);
+    padding: 5px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-shrink: 0;
+  }
+  .dr-owl-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .dr-owl-avatar { width: 48px; height: 48px; flex-shrink: 0; }
+  .dr-owl-msg { font-size: 0.98rem; font-weight: 900; color: #57380D; }
+
+  .pv-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: 100%; }
+  .pv-board.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .pv-col {
+    display: flex; flex-direction: column; align-items: center;
+    border-radius: 14px; padding: 0 5px 5px; border: 2.5px solid transparent;
+    overflow: hidden; position: relative;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.06);
+  }
+  .pv-col[data-pos="0"] { background: var(--pv0-light); border-color: var(--pv0); }
+  .pv-col[data-pos="1"] { background: var(--pv1-light); border-color: var(--pv1); }
+  .pv-col[data-pos="2"] { background: var(--pv2-light); border-color: var(--pv2); }
+  .pv-col[data-pos="3"] { background: var(--pv3-light); border-color: var(--pv3); }
+
+  .pv-roof {
+    width: calc(100% + 10px); height: 28px;
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px;
+    font-size: 0.9rem; font-weight: 900; color: #FFFFFF;
+    clip-path: polygon(50% 0%, 100% 38%, 100% 100%, 0% 100%, 0% 38%);
+    margin-bottom: 4px; letter-spacing: 1px;
+  }
+  .pv-col[data-pos="0"] .pv-roof { background: var(--pv0); }
+  .pv-col[data-pos="1"] .pv-roof { background: var(--pv1); }
+  .pv-col[data-pos="2"] .pv-roof { background: var(--pv2); }
+  .pv-col[data-pos="3"] .pv-roof { background: var(--pv3); }
+
+  .pv-slot {
+    width: 100%; height: clamp(3.15rem, 7.2vh, 4.1rem);
+    background: #FFFFFF; border: 3px dashed #B5A892; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(1.85rem, 3.6vh, 2.45rem); font-weight: 900; color: var(--text-main);
+    cursor: pointer; user-select: none; transition: transform 0.08s ease;
+  }
+  .pv-slot.filled {
+    border-style: solid; border-color: #38322B; border-bottom-width: 5px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF9EC 100%);
+  }
+  .pv-slot.hidden-lock {
+    background: linear-gradient(135deg, #4B443B 0%, #2B2722 100%);
+    color: #FFE082; border-style: solid; border-color: #1F1C18; border-bottom-width: 5px;
+    font-size: 1.45rem;
+  }
+  .pv-slot.target-ready { border-color: var(--indigo); background: #EEF2FF; animation: pulseSlot 0.9s infinite; }
+  .pv-slot.ai-recommend { box-shadow: 0 0 0 4px rgba(132,84,242,0.38); border-color: var(--purple); background: #F5F2FF; }
+  .pv-slot.decider-win  { background: #DCFCE7; border-color: var(--pv2); color: var(--pv2-dark); }
+  .pv-slot.decider-lose { background: var(--pv0-light); border-color: var(--pv0); color: var(--pv0-dark); }
+  @keyframes pulseSlot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+  .pv-sense-pill {
+    margin-top: 4px; padding: 1px 3px; border-radius: 8px;
+    font-size: 0.82rem; font-weight: 900; text-align: center;
+    background: #FFFFFF; border: 2px solid; width: 100%; min-height: 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pv-col[data-pos="0"] .pv-sense-pill { color: var(--pv0-dark); border-color: var(--pv0); }
+  .pv-col[data-pos="1"] .pv-sense-pill { color: var(--pv1-dark); border-color: var(--pv1); }
+  .pv-col[data-pos="2"] .pv-sense-pill { color: var(--pv2-dark); border-color: var(--pv2); }
+  .pv-col[data-pos="3"] .pv-sense-pill { color: var(--pv3-dark); border-color: var(--pv3); }
+
+  /* 桌遊牌桌質感數字卡（含精緻內邊框與角標） */
+  .card-tray {
+    background: linear-gradient(180deg, #F6EAD4 0%, #EFE0C4 100%);
+    border: 2.5px solid #D4BE98; border-radius: var(--radius-lg); padding: 6px 8px;
+    box-shadow: inset 0 2px 5px rgba(110, 82, 40, 0.12);
+  }
+  .card-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .num-card {
+    width: 3.1rem; height: 3.65rem; position: relative;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF8EA 100%);
+    border: 3px solid #38322B; border-bottom-width: 6px;
+    border-radius: 12px; font-size: 1.72rem; font-weight: 900;
+    color: var(--text-main); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; transition: transform 0.08s ease;
+  }
+  .num-card::before {
+    content: ''; position: absolute; inset: 3px;
+    border: 1.5px solid #E8D8B8; border-radius: 7px; pointer-events: none;
+  }
+  .num-card::after {
+    content: '★'; position: absolute; top: 3px; left: 5px;
+    font-size: 0.52rem; color: #D9A441; pointer-events: none;
+  }
+  .num-card:hover:not(.placed) { transform: translateY(-2px); }
+  .num-card.selected {
+    transform: translateY(-5px) scale(1.06); border-color: var(--indigo);
+    background: #EEF2FF; color: var(--indigo-dark); box-shadow: 0 0 0 3px rgba(85,89,224,0.24);
+  }
+  .num-card.placed { opacity: 0.24; border-bottom-width: 2px; border-style: dashed; cursor: not-allowed; }
+
+  .boss-card-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; width: 100%; }
+  .boss-card-grid .num-card {
+    width: 100%; height: clamp(2.5rem, 5.8vh, 3.15rem); font-size: 1.45rem; border-bottom-width: 5px;
+  }
+
+  /* ==========================================================================
+     7. 108 課綱具體量感舞台 & 雙層總量對比
+     ========================================================================== */
+  .stage-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    border-bottom: 2px dashed #E2D5BE; padding-bottom: 5px; flex-shrink: 0;
+  }
+  .stage-title { font-size: 0.96rem; font-weight: 900; color: #4A433A; }
+  .stage-cn-badge {
+    background: #FFF2C2; border: 2px solid var(--amber); color: #6E3F0D;
+    padding: 2px 10px; border-radius: 999px; font-size: 0.98rem; font-weight: 900;
+  }
+  .stage-cn-badge.warn { background: var(--pv0-light); border-color: var(--pv0); color: var(--pv0-dark); }
+  .stage-exp-txt { font-size: 0.88rem; font-weight: 900; color: var(--text-muted); }
+
+  .concrete-grid-2x2 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 7px; }
+  .concrete-grid-3   { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .concrete-grid-4   { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+
+  .concrete-col {
+    border-radius: var(--radius-md); padding: 4px 5px; border: 2px solid;
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    min-height: 0; overflow: hidden;
+  }
+  .concrete-col[data-pos="0"] { border-color: var(--pv0); background: #FFFDFD; }
+  .concrete-col[data-pos="1"] { border-color: var(--pv1); background: #FFFEFA; }
+  .concrete-col[data-pos="2"] { border-color: var(--pv2); background: #FAFFFD; }
+  .concrete-col[data-pos="3"] { border-color: var(--pv3); background: #FAFCFF; }
+
+  .count-badge {
+    position: absolute; top: 4px; right: 5px; padding: 1px 7px; border-radius: 999px;
+    font-size: 0.86rem; font-weight: 900; color: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.16); z-index: 2;
+  }
+  .concrete-svg-wrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  .concrete-cap {
+    font-size: 0.84rem; font-weight: 900; padding: 1px 8px; border-radius: 999px;
+    background: #FFFFFF; border: 1.5px solid rgba(0,0,0,0.08); white-space: nowrap; flex-shrink: 0;
+  }
+  .pure-bar {
+    width: 88%; padding: 8px 6px; border-radius: 12px; color: #FFF;
+    font-size: 1.42rem; font-weight: 900; text-align: center; box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+  }
+
+  .total-bars-box {
+    background: var(--surface-wood); border: 2px solid var(--border-wood); border-radius: 12px;
+    padding: 6px 10px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
+  }
+  .total-bar-row {
+    display: grid; grid-template-columns: 118px 1fr 72px;
+    align-items: center; gap: 8px; font-weight: 900; font-size: 0.9rem;
+  }
+  .total-bar-track { height: 18px; background: #E4D6BE; border-radius: 999px; overflow: hidden; border: 2px solid #CBB99A; }
+  .total-bar-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
+
+  /* ==========================================================================
+     8. 對戰模式與角色動態立繪舞台
+     ========================================================================== */
+  .match-topbar {
+    background: #38322B; color: #FFFFFF; border-radius: var(--radius-md);
+    padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex-shrink: 0;
+  }
+  .score-box {
+    background: rgba(255,255,255,0.15); padding: 2px 10px; border-radius: 9px;
+    font-size: 0.98rem; font-weight: 900; display: flex; gap: 8px; align-items: center;
+  }
+  .goal-pill { padding: 2px 10px; border-radius: 999px; font-size: 0.88rem; font-weight: 900; }
+  .goal-max { background: var(--pv0); color: #FFF; }
+  .goal-min { background: var(--pv3); color: #FFF; }
+  .goal-unk { background: var(--purple); color: #FFF; }
+
+  .mode-switch { display: inline-flex; background: rgba(0,0,0,0.32); padding: 2px; border-radius: 9px; gap: 2px; }
+  .mode-switch button {
+    border: none; background: transparent; color: #E5DCCB;
+    padding: 3px 9px; border-radius: 7px; font-size: 0.84rem; font-weight: 900; cursor: pointer;
+  }
+  .mode-switch button.active { background: #FFD25A; color: #282C37; }
+
+  .battle-3col { display: grid; grid-template-columns: 38fr 24fr 38fr; gap: 9px; align-items: stretch; flex-shrink: 0; }
+  .battle-side {
+    background: #FFFFFF; border: 2.5px solid var(--border-wood); border-bottom-width: 5px;
+    border-radius: var(--radius-lg); padding: 7px 10px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+  }
+  .battle-center {
+    background: var(--surface-wood); border: 2.5px solid var(--border-deep); border-bottom-width: 5px;
+    border-radius: var(--radius-lg); padding: 7px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 5px; text-align: center;
+  }
+  .battle-bottom-stage {
+    flex: 1; min-height: 0;
+    background: #FFFFFF; border: 2.5px solid var(--border-wood); border-bottom-width: 5px;
+    border-radius: var(--radius-lg); padding: 7px 10px;
+    display: flex; flex-direction: column; gap: 5px; overflow: hidden;
+  }
+
+  .current-flip-card {
+    width: 4.1rem; height: 4.6rem;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF2C2 100%);
+    border: 3.5px solid #38322B; border-bottom-width: 6px; border-radius: 14px;
+    font-size: 2.45rem; font-weight: 900; color: #282C37;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .current-flip-card.back { background: linear-gradient(135deg, #5559E0 0%, #373AB0 100%); color: #FFE082; }
+
+  .deck-tracker { width: 100%; background: #FFFFFF; border: 2px solid var(--border-wood); border-radius: 10px; padding: 4px; }
+  .deck-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 2px; }
+  .deck-chip {
+    height: 1.4rem; border-radius: 6px; font-size: 0.82rem; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    background: #FFF2C2; border: 1.5px solid var(--amber); color: #6E3F0D;
+  }
+  .deck-chip.gone { background: #EFECE6; border-color: #DCD5C7; color: #A69E8F; text-decoration: line-through; opacity: 0.65; }
+  .deck-chip.now  { background: var(--pv0); border-color: var(--pv0-dark); color: #FFF; }
+
+  .compare-stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .compare-box {
+    background: var(--surface-wood); border: 2px solid var(--border-wood); border-radius: 10px; padding: 5px 8px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .compare-box .concrete-svg-wrap { height: 112px; }
+
+  /* ==========================================================================
+     9. 填空詞卡、壓軸直式、全站置中彈窗與「✨ 雷射反光閃卡收集冊」
+     ========================================================================== */
+  .word-chip {
+    padding: 5px 13px; border-radius: 10px; border: 2px solid var(--border-deep); border-bottom-width: 4px;
+    background: #FFFFFF; font-size: 0.96rem; font-weight: 900; cursor: pointer;
+  }
+  .word-chip.selected { background: #EEF2FF; border-color: var(--indigo); color: var(--indigo-dark); }
+  .blank-slot {
+    display: inline-block; min-width: 82px; padding: 1px 9px; margin: 0 3px;
+    border-bottom: 3px solid var(--pv0); background: #FFF2C2; border-radius: 7px;
+    font-weight: 900; color: var(--pv0-dark); text-align: center; cursor: pointer;
+  }
+  .blank-slot.filled-ok { background: #DCFCE7; border-color: var(--pv2); color: var(--pv2-dark); }
+
+  .boss-row { display: grid; grid-template-columns: 30px repeat(4, 1fr); gap: 6px; align-items: center; margin-bottom: 3px; }
+  .boss-sign { font-size: 1.5rem; font-weight: 900; text-align: center; color: var(--pv0); }
+  .boss-line { height: 3.5px; background: #38322B; border-radius: 3px; margin: 2px 0 4px; }
+  .boss-ans-box {
+    height: clamp(2.4rem, 5.4vh, 3rem); background: #FFF2C2; border: 2.5px solid var(--amber); border-radius: 10px;
+    font-size: 1.65rem; font-weight: 900; color: #6E3F0D;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .boss-eq-tag {
+    font-size: 0.82rem; font-weight: 900; padding: 1px 8px; border-radius: 999px;
+    background: #FFFFFF; border: 1.5px solid; text-align: center; flex-shrink: 0;
+  }
+
+  .rps-panel {
+    background: #FFFFFF; border: 2.5px solid var(--purple); border-radius: var(--radius-lg);
+    padding: 5px 12px; text-align: center; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  .rps-btn {
+    padding: 4px 12px; border-radius: 10px; font-size: 0.96rem; font-weight: 900;
+    background: var(--surface-wood); border: 2px solid #38322B; border-bottom-width: 4px; cursor: pointer;
+  }
+
+  .privacy-mask {
+    flex: 1; background: linear-gradient(135deg, #4346B8 0%, #5559E0 100%);
+    color: #FFFFFF; border-radius: var(--radius-xl);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px;
+  }
+
+  /* 通用置中彈窗系統 */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(36, 40, 54, 0.64);
+    display: none; align-items: center; justify-content: center; z-index: 1200; padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #FFFFFF; border: 4px solid var(--indigo); border-radius: var(--radius-xl);
+    width: 100%; max-width: 900px; max-height: 90dvh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 22px 48px rgba(25, 28, 38, 0.35);
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-header { background: var(--indigo); color: #FFF; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-tabs { display: flex; background: var(--surface-wood); border-bottom: 2px solid var(--border-wood); }
+  .modal-tab { flex: 1; padding: 9px; font-size: 0.95rem; font-weight: 900; border: none; background: transparent; cursor: pointer; color: var(--text-muted); border-bottom: 4px solid transparent; }
+  .modal-tab.active { background: #FFFFFF; color: var(--indigo); border-bottom-color: var(--indigo); }
+  .modal-body { padding: 12px 16px; overflow-y: auto; font-size: 0.96rem; line-height: 1.48; }
+  .help-card { background: var(--surface-wood); border-left: 5px solid var(--indigo); border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
+
+  /* 置中結算＆過關慶祝／迷思引導彈窗 */
+  .result-modal-box {
+    background: #FFFFFF; border: 4px solid var(--amber); border-radius: var(--radius-xl);
+    width: 100%; max-width: 850px; max-height: 90dvh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 22px 48px rgba(25, 28, 38, 0.36);
+    animation: popIn 0.2s ease;
+  }
+  .result-modal-box.warn { border-color: var(--pv0); }
+  .result-modal-head {
+    background: linear-gradient(135deg, #FFF7D6 0%, #FFE494 100%);
+    padding: 10px 16px; border-bottom: 3px solid var(--amber);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .result-modal-box.warn .result-modal-head {
+    background: linear-gradient(135deg, #FFEAE9 0%, #FFD2D0 100%);
+    border-bottom-color: var(--pv0);
+  }
+  .result-modal-foot {
+    padding: 9px 16px; background: var(--surface-wood); border-top: 2px solid var(--border-wood);
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .floating-return-btn {
+    position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
+    z-index: 1100; display: none; box-shadow: 0 10px 24px rgba(25, 28, 38, 0.32);
+  }
+  .floating-return-btn.show { display: inline-flex; }
+
+  /* ✨ 雷射彩虹反光閃卡收集冊（Holographic Sheen） */
+  .holo-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 4px 0;
+  }
+  .holo-card {
+    border-radius: 16px; padding: 10px 8px; text-align: center;
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+    min-height: 215px; border: 3px solid #D5C8B0; background: #F2ECE1;
+  }
+  .holo-card.unlocked {
+    border-color: #F5AE24;
+    background: linear-gradient(145deg, #FFFDF5 0%, #FFF2C2 48%, #FFE39E 100%);
+    box-shadow: 0 8px 18px rgba(245, 174, 36, 0.28);
+  }
+  .holo-card.unlocked::after {
+    content: ''; position: absolute; top: -60%; left: -80%; width: 55%; height: 220%;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,140,220,0.28) 28%,
+      rgba(255,255,255,0.72) 50%,
+      rgba(120,220,255,0.28) 72%,
+      rgba(255,255,255,0) 100%);
+    transform: rotate(25deg);
+    animation: holoSweep 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes holoSweep {
+    0% { left: -90%; }
+    55%, 100% { left: 165%; }
+  }
+  .holo-art { width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; }
+  .holo-card.locked .holo-art { filter: brightness(0.18) contrast(1.2) opacity(0.32); }
+  .holo-name { font-size: 0.96rem; font-weight: 900; color: #573305; }
+  .holo-card.locked .holo-name { color: #7A7264; }
+  .holo-cond { font-size: 0.78rem; font-weight: 800; color: #6E5D46; line-height: 1.3; }
+
+  .report-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .report-table th, .report-table td { border: 2px solid var(--border-wood); padding: 5px; text-align: center; }
+  .report-table th { background: var(--surface-wood); font-weight: 900; }
+  .mood-btn { padding: 3px 9px; border-radius: 999px; border: 2px solid var(--border-deep); background: #FFF; font-weight: 900; cursor: pointer; font-size: 0.86rem; }
+  .mood-btn.selected { background: #FFF2C2; border-color: var(--amber); }
+
+  @media (max-width: 920px) {
+    .home-split, .lr-workspace, .battle-3col, .compare-stage-grid { grid-template-columns: 1fr; }
+    .concrete-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .holo-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body class="is-home">
+
+<!-- 奇幻數字森林背景層（雲朵、柔和遠山、閃亮小星星） -->
+<div class="forest-bg-layer" aria-hidden="true">
+  <svg viewBox="0 0 1440 820" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%;">
+    <g class="cloud-anim" opacity="0.72">
+      <path d="M110,95 Q128,72 156,82 Q178,64 205,84 Q226,86 225,106 L98,106 Q92,94 110,95 Z" fill="#FFFFFF"/>
+      <path d="M1130,78 Q1150,55 1180,66 Q1204,50 1230,70 Q1248,74 1246,92 L1116,92 Q1112,80 1130,78 Z" fill="#FFFFFF"/>
+    </g>
+    <g class="star-anim">
+      <polygon points="330,58 334,68 345,68 336,74 339,84 330,78 321,84 324,74 315,68 326,68" fill="#FFE082"/>
+      <polygon points="980,48 983,56 992,56 985,61 988,69 980,64 972,69 975,61 968,56 977,56" fill="#FFD25A"/>
+    </g>
+    <path d="M0,740 Q240,655 520,725 T1080,710 T1440,735 L1440,820 L0,820 Z" fill="#E4F2D5" opacity="0.65"/>
+    <path d="M0,772 Q360,705 740,765 T1440,750 L1440,820 L0,820 Z" fill="#D4E9BE" opacity="0.65"/>
+  </svg>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ==================== 頂部常駐導覽列 ==================== -->
+<header class="top-nav">
+  <div class="nav-left">
+    <div class="brand-badge" id="brandBadge" onclick="switchView('home')">
+      <span id="nav-brand-svg" style="width:32px;height:32px;display:inline-block;"></span>
+      <span class="brand-text">數字變變變 × AI 位值對決</span>
+    </div>
+    <button class="home-big-btn" id="homeBigBtn" onclick="switchView('home')">
+      <span>🏠 回首頁</span>
+    </button>
+  </div>
+
+  <div class="rep-switcher" title="切換 108 課綱具體量感表徵">
+    <button class="rep-btn active" data-rep="blocks" onclick="setRepMode('blocks')">🧱 位值積木</button>
+    <button class="rep-btn" data-rep="money" onclick="setRepMode('money')">💵 臺灣錢幣</button>
+    <button class="rep-btn" data-rep="pure" onclick="setRepMode('pure')">🔢 純數字</button>
+  </div>
+
+  <div class="nav-right">
+    <button class="btn btn-sm cardbook-btn" id="navCardBookBtn" onclick="openCardBookModal()">✨ 閃卡冊 (0/5)</button>
+    <div class="font-switcher" title="調整全站字體大小">
+      <button class="font-btn" data-fs="sm" onclick="setFontSize('sm')">適中</button>
+      <button class="font-btn active" data-fs="md" onclick="setFontSize('md')">標準</button>
+      <button class="font-btn" data-fs="lg" onclick="setFontSize('lg')">大屏巨字</button>
+    </div>
+    <button class="btn btn-slate btn-sm" id="soundBtn" onclick="toggleSound()"><span id="soundTxt">🔊 音效</span></button>
+    <button class="btn btn-green btn-sm" onclick="openHelpModal('student')">📖 說明</button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== 0. 首頁：奇幻森林雙分區 5 大插圖關卡 ==================== -->
+  <section id="view-home" class="view-section active">
+    <div class="home-hero-bar">
+      <div class="owl-companion">
+        <div id="home-owl-art" style="width:54px; height:54px; flex-shrink:0;"></div>
+        <div class="owl-bubble">貓頭鷹小博士：歡迎來到數字森林！闖關解鎖 5 張雷射閃卡吧！</div>
+      </div>
+      <button class="btn cardbook-btn" onclick="openCardBookModal()">
+        <span id="home-card-summary">✨ 我的閃卡收集冊：0 / 5 張</span>
+      </button>
+    </div>
+
+    <div class="home-split">
+      <!-- 🎒 學生自主學習闖關區 -->
+      <div class="zone-panel zone-student">
+        <div class="zone-head">
+          <h2 style="color:var(--pv0);">🎒 學生自主學習闖關區</h2>
+          <span id="home-exp-badge" style="font-size:0.86rem; font-weight:900; color:var(--pv0-dark);">探險 0/4</span>
+        </div>
+        <div class="home-list">
+          <div class="home-item" onclick="switchView('explore')">
+            <div class="home-item-left">
+              <div class="home-art" id="art-home-explore"></div>
+              <div>
+                <span class="home-tag" style="background:var(--pv0-light); color:var(--pv0-dark);">Step 1｜位值探險</span>
+                <div class="home-title">千格魔法寶箱・0 的秘密</div>
+                <div class="home-sub">動手排數字，看積木與錢幣即時變身！</div>
+              </div>
+            </div>
+            <button class="btn btn-red">闖關 ➜</button>
+          </div>
+
+          <div class="home-item" onclick="switchView('ai')">
+            <div class="home-item-left">
+              <div class="home-art" id="art-home-ai"></div>
+              <div>
+                <span class="home-tag" style="background:#F3EEFF; color:var(--purple-dark);">Step 2｜AI 角色館對決</span>
+                <div class="home-title">森林動物擂台（3 位 AI 大師）</div>
+                <div class="home-sub">擊敗穩穩龜、機靈狐、算數鷹贏取閃卡！</div>
+              </div>
+            </div>
+            <button class="btn btn-purple">對決 ➜</button>
+          </div>
+
+          <div class="home-item" onclick="switchView('boss')">
+            <div class="home-item-left">
+              <div class="home-art" id="art-home-boss"></div>
+              <div>
+                <span class="home-tag" style="background:var(--pv1-light); color:var(--pv1-dark);">Step 3｜壓軸挑戰</span>
+                <div class="home-title">黃金天平：差最大（免借位）</div>
+                <div class="home-sub">8 張卡排兩個四位數，挑戰最大差距！</div>
+              </div>
+            </div>
+            <button class="btn btn-orange">挑戰 ➜</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🏫 課堂教學與雙人共玩區 -->
+      <div class="zone-panel zone-teacher">
+        <div class="zone-head">
+          <h2 style="color:var(--pv3);">🏫 課堂教學與雙人共玩區</h2>
+          <span style="font-size:0.84rem; font-weight:900; color:var(--text-muted);">108 課綱 N-3-1</span>
+        </div>
+        <div class="home-list">
+          <div class="home-item" onclick="switchView('class')">
+            <div class="home-item-left">
+              <div class="home-art" id="art-home-class"></div>
+              <div>
+                <span class="home-tag" style="background:var(--pv3-light); color:var(--pv3-dark);">觸控大屏教具</span>
+                <div class="home-title">大屏教學模式</div>
+                <div class="home-sub">原教案課前暖身 ＋ 紅藍分組逐位開牌 PK</div>
+              </div>
+            </div>
+            <button class="btn btn-blue">開啟 ➜</button>
+          </div>
+
+          <div class="home-item" onclick="switchView('pvp')">
+            <div class="home-item-left">
+              <div class="home-art" id="art-home-pvp"></div>
+              <div>
+                <span class="home-tag" style="background:var(--pv2-light); color:var(--pv2-dark);">平板雙人共玩</span>
+                <div class="home-title">雙人同機對戰</div>
+                <div class="home-sub">雙賽制 ＋ 防偷看遮罩，兩人一機直接玩</div>
+              </div>
+            </div>
+            <button class="btn btn-green">PK ➜</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. STEP 1：位值探險（零捲軸＋置中過關/迷思彈窗） ==================== -->
+  <section id="view-explore" class="view-section">
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" id="exp-tab-1" onclick="switchExpTab(1)">1-1 位值變變變 <span id="exp-ok-1"></span></button>
+      <button class="sub-tab-btn" id="exp-tab-2" onclick="switchExpTab(2)">1-2 0 的秘密 <span id="exp-ok-2"></span></button>
+      <button class="sub-tab-btn" id="exp-tab-3" onclick="switchExpTab(3)">1-3 五選四 <span id="exp-ok-3"></span></button>
+      <button class="sub-tab-btn" id="exp-tab-4" onclick="switchExpTab(4)">1-4 規律小歸納 <span id="exp-ok-4"></span></button>
+    </div>
+
+    <!-- 1-1 位值變變變 -->
+    <div id="exp-pane-1" class="lr-workspace">
+      <div class="lab-card" style="justify-content:space-between; gap:8px;">
+        <div class="dr-owl-bar">
+          <div class="dr-owl-left">
+            <div class="dr-owl-avatar" id="owl-exp1"></div>
+            <div class="dr-owl-msg">點不同小屋讓 <span class="kw-pill kw-unit" id="exp1-d-lbl">8</span> 搬家，看右邊量感！</div>
+          </div>
+          <span id="exp1-visit-badge" style="font-weight:900; color:var(--indigo); white-space:nowrap;">1/4 格</span>
+        </div>
+
+        <div class="pv-board" id="exp1-board"></div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface-wood); border:2px solid var(--border-wood); border-radius:12px; padding:5px 10px;">
+          <span style="font-weight:900;">換數字試試：</span>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-slate btn-sm" onclick="setExp1Digit(1)">1</button>
+            <button class="btn btn-slate btn-sm" onclick="setExp1Digit(4)">4</button>
+            <button class="btn btn-slate btn-sm" onclick="setExp1Digit(6)">6</button>
+            <button class="btn btn-amber btn-sm" onclick="setExp1Digit(8)">8</button>
+            <button class="btn btn-slate btn-sm" onclick="setExp1Digit(9)">9</button>
+          </div>
+        </div>
+
+        <div style="background:var(--surface-wood); border:2px solid var(--border-wood); border-radius:12px; padding:8px 10px;">
+          <div style="font-weight:900; margin-bottom:6px;">小問答：住進哪一間小屋，數量會<span class="kw-pill kw-max">最大</span>？</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button class="word-chip" onclick="checkExp1Q(0)">千位</button>
+            <button class="word-chip" onclick="checkExp1Q(1)">百位</button>
+            <button class="word-chip" onclick="checkExp1Q(2)">十位</button>
+            <button class="word-chip" onclick="checkExp1Q(3)">個位</button>
+          </div>
+        </div>
+      </div>
+      <div class="giant-stage" id="exp1-stage"></div>
+    </div>
+
+    <!-- 1-2 0 的秘密實驗（原教案三位數，零劇透，迷思與過關全走置中彈窗） -->
+    <div id="exp-pane-2" class="lr-workspace" style="display:none;">
+      <div class="lab-card" style="justify-content:space-between; gap:8px;">
+        <div class="dr-owl-bar">
+          <div class="dr-owl-left">
+            <div class="dr-owl-avatar" id="owl-exp2"></div>
+            <div class="dr-owl-msg" id="exp2-title">選 3 張卡，排出<span class="kw-pill kw-max">最大</span>的<span class="kw-pill kw-unit">三位數</span>！</div>
+          </div>
+          <button class="btn btn-slate btn-sm" onclick="clearExp2()">清空</button>
+        </div>
+
+        <div class="pv-board cols-3" id="exp2-board"></div>
+        <div class="card-tray"><div class="card-list" id="exp2-hand"></div></div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; gap:10px; font-weight:900; font-size:0.92rem;">
+            <span id="exp2-st-a" style="color:var(--pv1-dark);">① 最大三位數</span>
+            <span id="exp2-st-b" style="color:var(--text-muted);">② 最小三位數</span>
+          </div>
+          <button class="btn btn-red btn-lg" id="exp2-submit" onclick="submitExp2()" disabled>✅ 送出答案</button>
+        </div>
+      </div>
+      <div class="giant-stage" id="exp2-stage"></div>
+    </div>
+
+    <!-- 1-3 五選四檢驗（0, 2, 5, 8, 9） -->
+    <div id="exp-pane-3" class="lr-workspace" style="display:none;">
+      <div class="lab-card" style="justify-content:space-between; gap:8px;">
+        <div class="dr-owl-bar">
+          <div class="dr-owl-left">
+            <div class="dr-owl-avatar" id="owl-exp3"></div>
+            <div class="dr-owl-msg" id="exp3-title">選 4 張卡，排出<span class="kw-pill kw-max">最大</span>的<span class="kw-pill kw-unit">四位數</span>！</div>
+          </div>
+          <button class="btn btn-slate btn-sm" onclick="clearExp3()">清空</button>
+        </div>
+
+        <div class="pv-board" id="exp3-board"></div>
+        <div class="card-tray"><div class="card-list" id="exp3-hand"></div></div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; gap:10px; font-weight:900; font-size:0.92rem;">
+            <span id="exp3-st-a" style="color:var(--pv1-dark);">① 最大四位數</span>
+            <span id="exp3-st-b" style="color:var(--text-muted);">② 最小四位數</span>
+          </div>
+          <button class="btn btn-red btn-lg" id="exp3-submit" onclick="submitExp3()" disabled>✅ 送出答案</button>
+        </div>
+      </div>
+      <div class="giant-stage" id="exp3-stage"></div>
+    </div>
+
+    <!-- 1-4 規律小歸納（過關解鎖第 1 張閃卡） -->
+    <div id="exp-pane-4" class="lr-workspace" style="display:none;">
+      <div class="lab-card" style="justify-content:space-between; gap:8px;">
+        <div class="dr-owl-bar">
+          <div class="dr-owl-left">
+            <div class="dr-owl-avatar" id="owl-exp4"></div>
+            <div class="dr-owl-msg">點下方詞卡、再點空格，完成位值秘訣！</div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:1.02rem; font-weight:900; line-height:1.78;">
+          <div>1. 排四位數時，<span class="blank-slot" id="blk-1" onclick="fillExp4Blank(1)">點我</span> 不能放千位。</div>
+          <div>2. 排<span class="kw-pill kw-max">最大</span>四位數，千位先放 <span class="blank-slot" id="blk-2" onclick="fillExp4Blank(2)">點我</span> 的數。</div>
+          <div>3. 排<span class="kw-pill kw-min">最小</span>四位數，千位放 0 以外 <span class="blank-slot" id="blk-3" onclick="fillExp4Blank(3)">點我</span> 的數，百位優先放 <span class="blank-slot" id="blk-4" onclick="fillExp4Blank(4)">點我</span>。</div>
+        </div>
+
+        <div class="card-tray">
+          <div class="card-list" id="exp4-chips">
+            <button class="word-chip" onclick="pickExp4Chip('0',this)">0</button>
+            <button class="word-chip" onclick="pickExp4Chip('最大',this)">最大</button>
+            <button class="word-chip" onclick="pickExp4Chip('最小',this)">最小</button>
+            <button class="word-chip" onclick="pickExp4Chip('9',this)">9</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="giant-stage" style="align-items:center; justify-content:center; text-align:center;">
+        <div id="exp4-card-preview" style="width:130px; height:130px;"></div>
+        <h2 style="margin:6px 0 2px; color:var(--indigo-dark); font-size:1.25rem;">🌟 千格魔法師閃卡等你拿！</h2>
+        <p style="color:var(--text-muted); font-weight:800; margin:2px 0;">填對左邊 4 格秘訣，立即解鎖第 1 張雷射閃卡！</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. STEP 2：AI 角色館對決 ==================== -->
+  <section id="view-ai" class="view-section">
+    <!-- 選角大廳 -->
+    <div id="ai-select" class="lab-card" style="flex:1; justify-content:space-between; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h2 style="margin:0; font-size:1.25rem;">🌲 選擇森林 AI 對手（打敗即可解鎖專屬閃卡！）</h2>
+          <div style="color:var(--text-muted); font-weight:800; font-size:0.88rem;">3 回合 6 場（R1 大+大、R2 大+小、R3 猜拳）｜0 放千位判違規失分</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; background:#38322B; padding:4px 10px; border-radius:11px; color:#FFF;">
+          <span style="font-weight:900; font-size:0.86rem;">賽制：</span>
+          <div class="mode-switch">
+            <button id="ai-mode-blind" class="active" onclick="setAIMode('blind')">⚡ 同牌盲翻（防平手）</button>
+            <button id="ai-mode-classic" onclick="setAIMode('classic')">📜 原味明牌</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; flex:1; min-height:0; align-items:stretch;">
+        <div class="lab-card" style="text-align:center; background:var(--surface-wood); justify-content:space-between; gap:6px;">
+          <div>
+            <div style="display:flex; justify-content:flex-end;"><span id="badge-turtle" style="font-weight:900; font-size:0.84rem; color:var(--text-muted);">🔒 閃卡未解鎖</span></div>
+            <div id="art-ai-turtle" style="width:104px; height:104px; margin:0 auto;"></div>
+            <h3 style="margin:4px 0 2px; font-size:1.18rem;">穩穩龜（探險盔）</h3>
+            <div style="color:var(--pv2-dark); font-weight:900; font-size:0.88rem;">★☆☆ 保守穩健策略</div>
+          </div>
+          <button class="btn btn-green btn-lg" onclick="startAIMatch('turtle')">挑戰穩穩龜</button>
+        </div>
+
+        <div class="lab-card" style="text-align:center; background:var(--surface-wood); justify-content:space-between; gap:6px;">
+          <div>
+            <div style="display:flex; justify-content:flex-end;"><span id="badge-fox" style="font-weight:900; font-size:0.84rem; color:var(--text-muted);">🔒 閃卡未解鎖</span></div>
+            <div id="art-ai-fox" style="width:104px; height:104px; margin:0 auto;"></div>
+            <h3 style="margin:4px 0 2px; font-size:1.18rem;">機靈狐（魔術師）</h3>
+            <div style="color:var(--pv1-dark); font-weight:900; font-size:0.88rem;">★★☆ 冒險博弈策略</div>
+          </div>
+          <button class="btn btn-orange btn-lg" onclick="startAIMatch('fox')">挑戰機靈狐</button>
+        </div>
+
+        <div class="lab-card" style="text-align:center; background:var(--surface-wood); justify-content:space-between; gap:6px;">
+          <div>
+            <div style="display:flex; justify-content:flex-end;"><span id="badge-eagle" style="font-weight:900; font-size:0.84rem; color:var(--text-muted);">🔒 閃卡未解鎖</span></div>
+            <div id="art-ai-eagle" style="width:104px; height:104px; margin:0 auto;"></div>
+            <h3 style="margin:4px 0 2px; font-size:1.18rem;">算數鷹（護目鏡）</h3>
+            <div style="color:var(--purple-dark); font-weight:900; font-size:0.88rem;">★★★ 機率最佳化大師</div>
+          </div>
+          <button class="btn btn-purple btn-lg" onclick="startAIMatch('eagle')">挑戰算數鷹</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 對戰舞台（嚴格零捲軸） -->
+    <div id="ai-arena" style="display:none; flex:1; min-height:0; flex-direction:column; gap:6px;">
+      <div class="match-topbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-weight:900; color:#FFE082;" id="ai-round-txt">R1-G1 (1/6)</span>
+          <span class="goal-pill goal-max" id="ai-goal-pill">比大 ⬆️</span>
+          <span id="ai-mode-badge" style="font-size:0.82rem; background:rgba(255,255,255,0.16); padding:2px 8px; border-radius:7px; font-weight:800;">⚡ 盲翻</span>
+        </div>
+        <div class="score-box">
+          <span>你：<b id="ai-sc-p">0</b></span><span>VS</span><span id="ai-opp-label">穩穩龜：<b id="ai-sc-a">0</b></span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-purple btn-sm" id="ai-lens-btn" onclick="useAILens()">🔍 AI 透視鏡 (2)</button>
+          <button class="btn btn-amber btn-sm" onclick="openReportModal()">📊 戰報</button>
+          <button class="btn btn-slate btn-sm" onclick="backToAISelect()">換對手</button>
+        </div>
+      </div>
+
+      <div id="ai-rps-panel" class="rps-panel" style="display:none;">
+        <span style="font-weight:900; color:var(--purple-dark);">第 3 回合猜拳定大小：</span>
+        <div id="ai-rps-btns" style="display:inline-flex; gap:6px;">
+          <button class="rps-btn" onclick="playAIRps('rock')">✊ 石頭</button>
+          <button class="rps-btn" onclick="playAIRps('scissors')">✌️ 剪刀</button>
+          <button class="rps-btn" onclick="playAIRps('paper')">🖐️ 布</button>
+        </div>
+        <span id="ai-rps-msg" style="font-weight:900;"></span>
+        <div id="ai-rps-choose" style="display:none; gap:6px;">
+          <button class="btn btn-red btn-sm" onclick="resolveAIRpsGoal('max')">⬆️ 比大</button>
+          <button class="btn btn-blue btn-sm" onclick="resolveAIRpsGoal('min')">⬇️ 比小</button>
+        </div>
+      </div>
+
+      <div class="battle-3col">
+        <div class="battle-side">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>你的位值小屋</b>
+            <span id="ai-p-step" style="font-weight:900; color:var(--pv0); font-size:0.88rem;">0 / 4</span>
+          </div>
+          <div class="pv-board" id="ai-board-p"></div>
+          <div id="ai-classic-hand-wrap" class="card-tray" style="display:none;"><div class="card-list" id="ai-classic-hand"></div></div>
+        </div>
+
+        <div class="battle-center">
+          <div style="font-weight:900; font-size:0.88rem;" id="ai-center-title">本步共享牌</div>
+          <div class="current-flip-card" id="ai-cur-card">?</div>
+          <button class="btn btn-red btn-sm" id="ai-classic-submit" onclick="submitAIClassic()" style="display:none; width:100%;" disabled>鎖定出牌</button>
+          <div class="deck-tracker" id="ai-deck-wrap">
+            <div style="font-size:0.76rem; font-weight:900; color:var(--text-muted);">剩餘牌庫 (0–9)</div>
+            <div class="deck-grid" id="ai-deck-grid"></div>
+          </div>
+        </div>
+
+        <div class="battle-side">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span id="ai-side-a-svg" style="width:42px; height:42px; display:inline-block;"></span>
+              <div>
+                <b id="ai-side-a-title">穩穩龜</b>
+                <div id="ai-a-status" style="font-weight:800; color:var(--text-muted); font-size:0.8rem;">思考中...</div>
+              </div>
+            </div>
+          </div>
+          <div class="pv-board" id="ai-board-a"></div>
+        </div>
+      </div>
+
+      <div class="battle-bottom-stage" id="ai-stage"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. STEP 3：壓軸挑戰：差最大（零捲軸＋置中彈窗） ==================== -->
+  <section id="view-boss" class="view-section">
+    <div class="lr-workspace">
+      <div class="lab-card" style="justify-content:space-between; gap:5px; padding:8px 12px;">
+        <div class="dr-owl-bar">
+          <div class="dr-owl-left">
+            <div class="dr-owl-avatar" id="owl-boss"></div>
+            <div class="dr-owl-msg">排兩個四位數使<span class="kw-pill kw-max">差最大</span>（免借位）！</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-slate btn-sm" onclick="initBossOriginal()">原教案題</button>
+            <button class="btn btn-blue btn-sm" onclick="initBossRandom()">🎲 隨機換題</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="boss-row" style="text-align:center; font-weight:900; font-size:0.86rem; margin-bottom:2px;">
+            <div></div><div style="color:var(--pv0);">千位</div><div style="color:var(--pv1);">百位</div><div style="color:var(--pv2);">十位</div><div style="color:var(--pv3);">個位</div>
+          </div>
+          <div class="boss-row" id="boss-top-row"></div>
+          <div class="boss-row" id="boss-bot-row"></div>
+          <div class="boss-line"></div>
+          <div class="boss-row" id="boss-ans-row" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="card-tray" style="padding:5px;"><div class="boss-card-grid" id="boss-hand"></div></div>
+
+        <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-red" id="boss-check-btn" onclick="checkBossAnswer()" disabled>✅ 驗算最大差</button>
+          <button class="btn btn-amber btn-sm" onclick="swapBossRows()">🔄 上下兩排互換</button>
+          <button class="btn btn-purple btn-sm" id="boss-hint-btn" onclick="nextBossHint()">💡 AI 提示 (0/3)</button>
+          <button class="btn btn-slate btn-sm" onclick="clearBoss()">清空</button>
+        </div>
+      </div>
+
+      <div class="giant-stage" id="boss-stage"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 大屏教學模式 ==================== -->
+  <section id="view-class" class="view-section">
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" id="cls-tab-warm" onclick="switchClassTab('warm')">課前暖身布題（原教案活動）</button>
+      <button class="sub-tab-btn" id="cls-tab-pk" onclick="switchClassTab('pk')">紅藍分組蓋牌 PK（老師逐位開牌）</button>
+    </div>
+
+    <div id="cls-pane-warm" class="lr-workspace">
+      <div class="lab-card" style="justify-content:space-between; gap:8px;">
+        <div style="display:flex; flex-wrap:wrap; gap:5px;">
+          <button class="btn btn-red btn-sm" onclick="loadWarmPreset(0)">5,6,7,8 排最大</button>
+          <button class="btn btn-orange btn-sm" onclick="loadWarmPreset(1)">2,3,5,6 最大/最小</button>
+          <button class="btn btn-blue btn-sm" onclick="loadWarmPreset(2)">0,5,6,7 探究 0</button>
+          <button class="btn btn-green btn-sm" onclick="loadWarmPreset(3)">自由 0–9</button>
+          <button class="btn btn-purple btn-sm" onclick="showWarmQuestions()">💬 教師提問錦囊</button>
+          <button class="btn btn-slate btn-sm" onclick="clearWarm()">清空</button>
+        </div>
+
+        <div class="dr-owl-bar">
+          <div class="dr-owl-msg" id="warm-title">用 5, 6, 7, 8 排出<span class="kw-pill kw-max">最大</span>四位數！</div>
+        </div>
+
+        <div class="pv-board" id="warm-board"></div>
+        <div class="card-tray"><div class="card-list" id="warm-hand"></div></div>
+      </div>
+      <div class="giant-stage" id="warm-stage"></div>
+    </div>
+
+    <div id="cls-pane-pk" style="display:none; flex:1; min-height:0; flex-direction:column; gap:6px;">
+      <div class="match-topbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-weight:900; color:#FFE082;" id="pk-round-txt">R1-G1 (1/6)</span>
+          <span class="goal-pill goal-max" id="pk-goal-pill">比大 ⬆️</span>
+          <div class="mode-switch">
+            <button id="pk-mode-blind" class="active" onclick="setPKMode('blind')">⚡ 盲翻</button>
+            <button id="pk-mode-classic" onclick="setPKMode('classic')">📜 原味</button>
+          </div>
+        </div>
+        <div class="score-box">
+          <span style="color:#FFB4B2;">紅隊：<b id="pk-sc-r">0</b></span><span>VS</span><span style="color:#A6D0FA;">藍隊：<b id="pk-sc-b">0</b></span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-slate btn-sm" id="pk-hide-btn" onclick="togglePKHideMode()">蓋牌：開</button>
+          <button class="btn btn-slate btn-sm" onclick="initPK()">重開</button>
+        </div>
+      </div>
+
+      <div id="pk-rps-panel" class="rps-panel" style="display:none;">
+        <span style="font-weight:900; color:var(--purple-dark);">第 3 回合猜拳：</span>
+        <button class="btn btn-purple btn-sm" onclick="runPKRps()">轉盤抽贏家</button>
+        <button class="btn btn-red btn-sm" onclick="setPKRpsGoal('max')">⬆️ 比大</button>
+        <button class="btn btn-blue btn-sm" onclick="setPKRpsGoal('min')">⬇️ 比小</button>
+        <span id="pk-rps-msg" style="font-weight:900; color:var(--purple-dark);"></span>
+      </div>
+
+      <div id="pk-reveal-bar" class="rps-panel" style="display:none; border-color:var(--amber); background:#FFF9E6;">
+        <span id="pk-reveal-text" style="font-weight:900;">老師手動逐位開牌：</span>
+        <button class="btn btn-red btn-sm" onclick="revealPKDigit(0)">翻開千位</button>
+        <button class="btn btn-orange btn-sm" onclick="revealPKDigit(1)">翻開百位</button>
+        <button class="btn btn-green btn-sm" onclick="revealPKDigit(2)">翻開十位</button>
+        <button class="btn btn-blue btn-sm" onclick="revealPKDigit(3)">翻開個位</button>
+        <button class="btn btn-amber btn-sm" onclick="revealPKAll()">一次全開</button>
+      </div>
+
+      <div class="battle-3col">
+        <div class="battle-side" style="border-color:var(--pv0);">
+          <div style="display:flex; justify-content:space-between;"><b style="color:var(--pv0-dark);">🚩 紅隊小屋</b><span id="pk-r-st" style="font-weight:900;">0/4</span></div>
+          <div class="pv-board" id="pk-board-r"></div>
+          <div id="pk-classic-r" class="card-tray" style="display:none;"><div class="card-list" id="pk-hand-r"></div></div>
+        </div>
+
+        <div class="battle-center">
+          <div style="font-weight:900; font-size:0.88rem;">本步共享牌</div>
+          <div class="current-flip-card back" id="pk-cur-card">?</div>
+          <button class="btn btn-amber btn-sm" id="pk-draw-btn" onclick="drawPKCard()" style="width:100%;">翻下一張牌</button>
+          <button class="btn btn-red btn-sm" id="pk-classic-go" onclick="openPKRevealBar()" style="display:none; width:100%;" disabled>開始逐位開牌</button>
+          <div class="deck-tracker" id="pk-deck-wrap">
+            <div style="font-size:0.76rem; font-weight:900; color:var(--text-muted);">剩餘牌庫 (0–9)</div>
+            <div class="deck-grid" id="pk-deck-grid"></div>
+          </div>
+        </div>
+
+        <div class="battle-side" style="border-color:var(--pv3);">
+          <div style="display:flex; justify-content:space-between;"><b style="color:var(--pv3-dark);">🏳️ 藍隊小屋</b><span id="pk-b-st" style="font-weight:900;">0/4</span></div>
+          <div class="pv-board" id="pk-board-b"></div>
+          <div id="pk-classic-b" class="card-tray" style="display:none;"><div class="card-list" id="pk-hand-b"></div></div>
+        </div>
+      </div>
+
+      <div class="battle-bottom-stage" id="pk-stage"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 雙人同機對戰 ==================== -->
+  <section id="view-pvp" class="view-section">
+    <div class="match-topbar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-weight:900; color:#FFE082;" id="pvp-round-txt">R1-G1 (1/6)</span>
+        <span class="goal-pill goal-max" id="pvp-goal-pill">比大 ⬆️</span>
+        <div class="mode-switch">
+          <button id="pvp-mode-blind" class="active" onclick="setPvPMode('blind')">⚡ 盲翻</button>
+          <button id="pvp-mode-classic" onclick="setPvPMode('classic')">📜 原味</button>
+        </div>
+      </div>
+      <div class="score-box">
+        <span style="color:#FFB4B2;">玩家 A：<b id="pvp-sc-1">0</b></span><span>VS</span><span style="color:#A6D0FA;">玩家 B：<b id="pvp-sc-2">0</b></span>
+      </div>
+      <button class="btn btn-slate btn-sm" onclick="initPvP()">重開</button>
+    </div>
+
+    <div id="pvp-mask" class="privacy-mask" style="display:none;">
+      <div id="pvp-mask-owl" style="width:86px; height:86px;"></div>
+      <h2 style="font-size:1.55rem; margin:8px 0;" id="pvp-mask-title">🛡️ 防偷看交接遮罩</h2>
+      <p style="font-size:1.08rem; color:#FFE082; margin-bottom:14px; font-weight:800;" id="pvp-mask-sub">請交給玩家 B！</p>
+      <button class="btn btn-amber btn-lg" onclick="openPvPTurn()">準備好，開始放牌！</button>
+    </div>
+
+    <div id="pvp-rps" class="rps-panel" style="display:none;">
+      <span style="font-weight:900; color:var(--purple-dark);">第 3 回合：面對面猜拳，贏家選比大或比小！</span>
+      <button class="btn btn-red btn-sm" onclick="resolvePvPRps('max')">⬆️ 比大</button>
+      <button class="btn btn-blue btn-sm" onclick="resolvePvPRps('min')">⬇️ 比小</button>
+    </div>
+
+    <div id="pvp-play-wrap" class="lr-workspace">
+      <div class="lab-card" style="justify-content:space-between; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0; font-size:1.15rem;" id="pvp-turn-title">玩家 A 的位值小屋</h3>
+          <span id="pvp-step-badge" style="font-weight:900; color:var(--pv0);">0 / 4</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:12px;" id="pvp-blind-bar">
+          <div class="current-flip-card" id="pvp-cur-card">?</div>
+          <div class="deck-tracker" style="flex:1;"><div style="font-size:0.78rem; font-weight:900; color:var(--text-muted);">剩餘牌庫 (0–9)</div><div class="deck-grid" id="pvp-deck-grid"></div></div>
+        </div>
+        <div class="pv-board" id="pvp-active-board"></div>
+        <div id="pvp-classic-hand-wrap" class="card-tray" style="display:none;"><div class="card-list" id="pvp-classic-hand"></div></div>
+        <button class="btn btn-red" id="pvp-classic-done" onclick="submitPvPClassic()" style="display:none;" disabled>排好了，交給對方</button>
+      </div>
+      <div class="giant-stage" id="pvp-stage"></div>
+    </div>
+
+    <div id="pvp-reveal-wrap" style="display:none; flex:1; min-height:0; flex-direction:column; gap:8px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex-shrink:0;">
+        <div class="lab-card" style="border-color:var(--pv0);"><b style="color:var(--pv0-dark); margin-bottom:4px;">玩家 A 的四位數</b><div class="pv-board" id="pvp-rev-1"></div></div>
+        <div class="lab-card" style="border-color:var(--pv3);"><b style="color:var(--pv3-dark); margin-bottom:4px;">玩家 B 的四位數</b><div class="pv-board" id="pvp-rev-2"></div></div>
+      </div>
+      <div class="battle-bottom-stage" id="pvp-rev-stage"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== 徵稿合規頁尾 ==================== -->
+<footer class="site-footer">
+  <span><strong>本教材使用 AI 輔助開發製作</strong>｜原模組來源：國立臺灣師範大學數學教育中心「就是要學好數學」計畫《數字變變變》（作者：黃敏晃、呂玉英、楊美伶、孫德蘭）</span>
+</footer>
+
+<!-- ==================== ✨ 位值冒險閃卡收集冊彈窗（5 張雷射反光卡） ==================== -->
+<div class="modal-backdrop" id="cardBookModal" onclick="if(event.target===this) closeCardBookModal()">
+  <div class="modal-box" style="max-width:940px; border-color:var(--amber);">
+    <div class="modal-header" style="background:linear-gradient(90deg, #B87405, #E09B14);">
+      <h2 style="margin:0; font-size:1.2rem;">✨ 位值冒險閃卡收集冊（雷射珍藏版）</h2>
+      <button class="btn btn-slate btn-sm" onclick="closeCardBookModal()">關閉</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center; font-weight:900; margin-bottom:8px; color:#6E3F0D;" id="cardbook-progress-txt">目前已解鎖 0 / 5 張閃卡！完成闖關即可點亮雷射反光卡！</div>
+      <div class="holo-grid" id="holoGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 🏆 全站統一零捲軸「置中慶祝／迷思／對戰結算」彈窗 ==================== -->
+<div class="modal-backdrop" id="resultModal">
+  <div class="result-modal-box" id="resultModalBox">
+    <div class="result-modal-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div id="res-modal-avatar" style="width:58px; height:58px; flex-shrink:0;"></div>
+        <div>
+          <div id="res-modal-title" style="font-size:1.24rem; font-weight:900; color:#282C37;">恭喜過關！</div>
+          <div id="res-modal-score" style="font-size:0.92rem; font-weight:800; color:#544D41; margin-top:2px;"></div>
+        </div>
+      </div>
+      <button class="btn btn-slate btn-sm" id="res-peek-btn" onclick="peekBoardFromResult()">👀 查看底層盤面</button>
+    </div>
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:8px; padding:10px 16px;">
+      <div id="res-modal-body-content"></div>
+      <div id="res-modal-tip" style="background:#F3EEFF; border:2px solid #C6B0FA; border-radius:10px; padding:7px 12px; font-weight:900; font-size:0.94rem; color:var(--purple-dark); display:none;"></div>
+    </div>
+    <div class="result-modal-foot" id="res-modal-actions"></div>
+  </div>
+</div>
+
+<button class="btn btn-amber btn-lg floating-return-btn" id="floatingReturnBtn" onclick="reopenResultModal()">📊 回到結算卡</button>
+
+<!-- ==================== 📖 三頁籤說明彈窗 ==================== -->
+<div class="modal-backdrop" id="helpModal" onclick="if(event.target===this) closeHelpModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 style="margin:0; font-size:1.18rem;">📖 操作指南與徵稿 AI 轉化說明</h2>
+      <button class="btn btn-slate btn-sm" onclick="closeHelpModal()">關閉</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-tab="student" onclick="switchHelpTab('student')">① 學生操作與閃卡指南</button>
+      <button class="modal-tab" data-tab="curriculum" onclick="switchHelpTab('curriculum')">② 教師大屏教學建議</button>
+      <button class="modal-tab" data-tab="ai" onclick="switchHelpTab('ai')">③ AI 融入與 108 課綱轉化</button>
+    </div>
+    <div class="modal-body" id="helpBody"></div>
+  </div>
+</div>
+
+<!-- ==================== 📊 總戰報與具體算帳復盤彈窗 ==================== -->
+<div class="modal-backdrop" id="reportModal" onclick="if(event.target===this) closeReportModal()">
+  <div class="modal-box" style="max-width:870px;">
+    <div class="modal-header" style="background:var(--purple);">
+      <h2 style="margin:0; font-size:1.18rem;">📊 6 場總戰報與 AI 教練位值算帳復盤</h2>
+      <button class="btn btn-slate btn-sm" onclick="closeReportModal()">關閉</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:1.28rem; color:var(--pv0);" id="rep-title">位值策略小大師！</h3>
+        <div style="font-weight:900; font-size:1.05rem; margin:3px 0;" id="rep-score"></div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="rep-name" placeholder="輸入你的名字（選填）" style="padding:4px 10px; border:2px solid var(--border-deep); border-radius:9px; font-weight:800;">
+          <span id="rep-lens-used" style="background:#F3EEFF; color:var(--purple-dark); padding:3px 10px; border-radius:9px; font-weight:900;">AI 透視鏡：0 / 2 次</span>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:10px;">
+        <table class="report-table">
+          <thead><tr><th>場次</th><th>目標</th><th>你排</th><th>AI 排</th><th>勝負</th></tr></thead>
+          <tbody id="rep-tbody"></tbody>
+        </table>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="background:#F3EEFF; border:2px solid #C6B0FA; border-radius:10px; padding:8px 10px;">
+            <b style="color:var(--purple-dark);">🦉 AI 教練具體位值算帳：</b>
+            <ul id="rep-coach" style="margin:4px 0 0; padding-left:18px; font-weight:800; font-size:0.88rem;"></ul>
+          </div>
+          <div style="background:var(--surface-wood); border:2px solid var(--border-wood); border-radius:10px; padding:8px 10px;">
+            <div style="font-weight:900; margin-bottom:4px; font-size:0.88rem;">一句話心得回饋：</div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:5px;" id="rep-moods">
+              <button class="mood-btn selected" onclick="pickMood(this, '千位最關鍵！')">千位最關鍵</button>
+              <button class="mood-btn" onclick="pickMood(this, '0不能放最高位！')">0不放首位</button>
+              <button class="mood-btn" onclick="pickMood(this, '積木錢幣超好懂！')">積木錢幣好懂</button>
+              <button class="mood-btn" onclick="pickMood(this, '還想再戰一局！')">還想再戰</button>
+            </div>
+            <input type="text" id="rep-note" placeholder="寫下一句你的位值秘訣..." style="width:100%; padding:5px 8px; border:2px solid var(--border-deep); border-radius:8px; font-weight:700;">
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+        <button class="btn btn-blue" onclick="downloadReportPNG()">📥 下載 PNG 戰報小卡</button>
+        <button class="btn btn-red" onclick="closeReportModal(); backToAISelect();">🔄 再玩一局</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="reportCanvas" width="960" height="1040" style="display:none;"></canvas>
+
+<script>
+/* ============================================================================
+   1. 動態表情角色半身立繪引擎（支援 thinking / happy / sweat 三表情）＆首頁主題插圖
+   ============================================================================ */
+function renderCharSVG(charId, mood) {
+  const m = mood || 'thinking';
+  const sweatDrop = m === 'sweat'
+    ? `<path d="M72,22 Q77,31 72,36 Q67,31 72,22 Z" fill="#5CC8FF" stroke="#195BA8" stroke-width="1.8"/>`
+    : '';
+  const sparkles = m === 'happy'
+    ? `<polygon points="14,18 16,23 21,23 17,26 18,31 14,28 10,31 11,26 7,23 12,23" fill="#FFD25A"/>
+       <polygon points="78,16 80,20 84,20 81,23 82,27 78,24 74,27 75,23 72,20 76,20" fill="#FF8A65"/>`
+    : '';
+
+  const drawEyes = (lx, rx, y) => {
+    if (m === 'happy') {
+      return `<path d="M${lx-5},${y+1} Q${lx},${y-6} ${lx+5},${y+1}" fill="none" stroke="#282C37" stroke-width="3" stroke-linecap="round"/>
+              <path d="M${rx-5},${y+1} Q${rx},${y-6} ${rx+5},${y+1}" fill="none" stroke="#282C37" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    if (m === 'sweat') {
+      return `<path d="M${lx-4},${y-3} L${lx+3},${y} L${lx-4},${y+3}" fill="none" stroke="#282C37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M${rx+4},${y-3} L${rx-3},${y} L${rx+4},${y+3}" fill="none" stroke="#282C37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    return `<circle cx="${lx}" cy="${y}" r="3.8" fill="#282C37" class="svg-eye"/>
+            <circle cx="${rx}" cy="${y}" r="3.8" fill="#282C37" class="svg-eye"/>
+            <circle cx="${lx-1.2}" cy="${y-1.2}" r="1.3" fill="#FFF"/>
+            <circle cx="${rx-1.2}" cy="${y-1.2}" r="1.3" fill="#FFF"/>`;
+  };
+
+  if (charId === 'owl') {
+    // 🦉 貓頭鷹小博士（博士方帽＋圓眼鏡＋星星指揮棒）
+    return `<svg viewBox="0 0 92 92" class="svg-float" style="width:100%;height:100%;">
+      ${sparkles}
+      <!-- 星星指揮棒 -->
+      <line x1="72" y1="68" x2="84" y2="42" stroke="#8C5220" stroke-width="3.2" stroke-linecap="round"/>
+      <polygon points="84,34 86.5,39 92,39.5 88,43 89,48.5 84,45.5 79,48.5 80,43 76,39.5 81.5,39" fill="#FFD25A" stroke="#B07206" stroke-width="1.5"/>
+      <!-- 身體與博士領巾 -->
+      <ellipse cx="44" cy="54" rx="27" ry="25" fill="#C48752" stroke="#5A371C" stroke-width="3"/>
+      <ellipse cx="44" cy="60" rx="17" ry="15" fill="#FFF4E2"/>
+      <polygon points="36,52 52,52 44,61" fill="#E6534E" stroke="#8F221E" stroke-width="1.8"/>
+      <!-- 耳羽與博士方帽 -->
+      <polygon points="22,34 17,20 31,28" fill="#A36B3B" stroke="#5A371C" stroke-width="2.5"/>
+      <polygon points="66,34 71,20 57,28" fill="#A36B3B" stroke="#5A371C" stroke-width="2.5"/>
+      <polygon points="44,8 70,17 44,26 18,17" fill="#373AB0" stroke="#1F2178" stroke-width="2.5"/>
+      <line x1="65" y1="19" x2="68" y2="30" stroke="#FFD25A" stroke-width="2.5"/>
+      <circle cx="68" cy="31" r="2.6" fill="#FFD25A"/>
+      <!-- 金框圓眼鏡與表情 -->
+      <circle cx="34" cy="42" r="10" fill="#FFFFFF" stroke="#D99414" stroke-width="2.8"/>
+      <circle cx="54" cy="42" r="10" fill="#FFFFFF" stroke="#D99414" stroke-width="2.8"/>
+      <line x1="44" y1="42" x2="44" y2="42" stroke="#D99414" stroke-width="3"/>
+      ${drawEyes(34, 54, 42)}
+      <polygon points="40,48 48,48 44,55" fill="#F5AE24" stroke="#8A5A00" stroke-width="2"/>
+      ${sweatDrop}
+    </svg>`;
+  }
+
+  if (charId === 'turtle') {
+    // 🐢 穩穩龜（探險頭盔＋紅領結）
+    const mouth = m === 'happy'
+      ? `<path d="M38,48 Q45,55 52,48 Z" fill="#E6534E" stroke="#1B5E3A" stroke-width="1.8"/>`
+      : (m === 'sweat' ? `<ellipse cx="45" cy="50" rx="3.5" ry="2.5" fill="none" stroke="#1B5E3A" stroke-width="2.2"/>`
+                       : `<path d="M39,48 Q45,52 51,48" fill="none" stroke="#1B5E3A" stroke-width="2.4" stroke-linecap="round"/>`);
+    return `<svg viewBox="0 0 92 92" class="svg-float" style="width:100%;height:100%;">
+      ${sparkles}
+      <ellipse cx="45" cy="67" rx="28" ry="17" fill="#28A965" stroke="#165934" stroke-width="3"/>
+      <circle cx="45" cy="40" r="17" fill="#8EE098" stroke="#165934" stroke-width="3"/>
+      <!-- 探險頭盔 -->
+      <path d="M25,34 C25,16 65,16 65,34 Z" fill="#F5AE24" stroke="#8C5804" stroke-width="2.8"/>
+      <rect x="21" y="32" width="48" height="5" rx="2.5" fill="#FFD25A" stroke="#8C5804" stroke-width="2.2"/>
+      <circle cx="45" cy="24" r="4.5" fill="#FFF8DC" stroke="#8C5804" stroke-width="1.8"/>
+      ${drawEyes(38, 52, 41)}
+      ${mouth}
+      <!-- 領結 -->
+      <polygon points="45,59 36,54 36,64" fill="#E6534E" stroke="#8F221E" stroke-width="1.8"/>
+      <polygon points="45,59 54,54 54,64" fill="#E6534E" stroke="#8F221E" stroke-width="1.8"/>
+      <circle cx="45" cy="59" r="3" fill="#FFD25A" stroke="#8F221E" stroke-width="1.5"/>
+      ${sweatDrop}
+    </svg>`;
+  }
+
+  if (charId === 'fox') {
+    // 🦊 機靈狐（紫魔術披風＋星星單片眼鏡）
+    const mouth = m === 'happy'
+      ? `<path d="M39,55 Q45,62 51,55" fill="none" stroke="#7A3E06" stroke-width="2.6" stroke-linecap="round"/>`
+      : (m === 'sweat' ? `<path d="M40,58 Q45,54 50,58" fill="none" stroke="#7A3E06" stroke-width="2.4" stroke-linecap="round"/>`
+                       : `<path d="M40,56 Q45,59 50,55" fill="none" stroke="#7A3E06" stroke-width="2.4" stroke-linecap="round"/>`);
+    return `<svg viewBox="0 0 92 92" class="svg-float" style="width:100%;height:100%;">
+      ${sparkles}
+      <!-- 魔術紫披風 -->
+      <path d="M18,82 L28,56 L62,56 L72,82 Z" fill="#8454F2" stroke="#4B22A8" stroke-width="3"/>
+      <polygon points="22,34 18,11 37,24" fill="#F08722" stroke="#8C4706" stroke-width="2.8"/>
+      <polygon points="68,34 72,11 53,24" fill="#F08722" stroke="#8C4706" stroke-width="2.8"/>
+      <ellipse cx="45" cy="45" rx="25" ry="20" fill="#F08722" stroke="#8C4706" stroke-width="2.8"/>
+      <path d="M22,47 Q45,38 68,47 Q62,65 45,65 Q28,65 22,47 Z" fill="#FFF8EC"/>
+      ${drawEyes(36, 54, 42)}
+      <!-- 星星單片眼鏡 -->
+      <circle cx="54" cy="42" r="8.5" fill="rgba(255,255,255,0.2)" stroke="#FFD25A" stroke-width="2.5"/>
+      <line x1="62.5" y1="44" x2="66" y2="58" stroke="#FFD25A" stroke-width="2"/>
+      <ellipse cx="45" cy="50" rx="3.8" ry="2.8" fill="#282C37"/>
+      ${mouth}
+      ${sweatDrop}
+    </svg>`;
+  }
+
+  // 🦅 算數鷹（飛行護目鏡＋金牌）
+  const beak = m === 'happy'
+    ? `<polygon points="38,44 52,44 45,55" fill="#FFD25A" stroke="#8A5A00" stroke-width="2.2"/>`
+    : `<polygon points="39,45 51,45 45,53" fill="#F5AE24" stroke="#8A5A00" stroke-width="2.2"/>`;
+  return `<svg viewBox="0 0 92 92" class="svg-float" style="width:100%;height:100%;">
+    ${sparkles}
+    <ellipse cx="45" cy="54" rx="26" ry="25" fill="#5559E0" stroke="#282B8A" stroke-width="3"/>
+    <ellipse cx="45" cy="42" rx="20" ry="17" fill="#FFFFFF" stroke="#282B8A" stroke-width="2.4"/>
+    <!-- 飛行護目鏡 -->
+    <rect x="23" y="18" width="44" height="12" rx="6" fill="#38322B" stroke="#1E1A16" stroke-width="2"/>
+    <rect x="27" y="19.5" width="16" height="9" rx="4" fill="#7CE0FF" stroke="#F5AE24" stroke-width="2"/>
+    <rect x="47" y="19.5" width="16" height="9" rx="4" fill="#7CE0FF" stroke="#F5AE24" stroke-width="2"/>
+    ${drawEyes(36, 54, 39)}
+    ${beak}
+    <!-- 冠軍金牌 -->
+    <polyline points="35,60 45,70 55,60" fill="none" stroke="#E6534E" stroke-width="3.2"/>
+    <circle cx="45" cy="73" r="7" fill="#FFD25A" stroke="#B07206" stroke-width="2"/>
+    <text x="45" y="76.5" font-size="9" font-weight="900" fill="#7C4A0E" text-anchor="middle">1</text>
+    ${sweatDrop}
+  </svg>`;
+}
+
+/* 首頁五大關卡主題插圖 ＆ 閃卡專屬插圖 */
+const SCENE_SVGS = {
+  // Step 1 發光千格寶箱
+  chest: `<svg viewBox="0 0 72 72" style="width:100%;height:100%;">
+    <circle cx="36" cy="34" r="28" fill="#FFF3C4"/>
+    <rect x="14" y="34" width="44" height="24" rx="5" fill="#C87A32" stroke="#6E3B10" stroke-width="2.6"/>
+    <path d="M12,34 Q36,18 60,34 Z" fill="#E59542" stroke="#6E3B10" stroke-width="2.6"/>
+    <rect x="26" y="14" width="20" height="20" rx="3" fill="#E6534E" stroke="#8F221E" stroke-width="2.2"/>
+    <text x="36" y="28" font-size="10" font-weight="900" fill="#FFF" text-anchor="middle">1000</text>
+    <rect x="32" y="34" width="8" height="10" rx="2" fill="#FFD25A" stroke="#6E3B10" stroke-width="2"/>
+  </svg>`,
+  // Step 2 森林動物擂台
+  arena: `<svg viewBox="0 0 72 72" style="width:100%;height:100%;">
+    <circle cx="36" cy="36" r="28" fill="#EFEAFF"/>
+    <ellipse cx="36" cy="52" rx="25" ry="9" fill="#8454F2" stroke="#4B22A8" stroke-width="2.4"/>
+    <polygon points="36,10 40,22 53,22 42,30 46,42 36,34 26,42 30,30 19,22 32,22" fill="#FFD25A" stroke="#B07206" stroke-width="2.2"/>
+  </svg>`,
+  // Step 3 黃金天平與寶石
+  scale: `<svg viewBox="0 0 72 72" style="width:100%;height:100%;">
+    <circle cx="36" cy="36" r="28" fill="#FFF4E4"/>
+    <line x1="36" y1="14" x2="36" y2="56" stroke="#B37008" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="22" y="54" width="28" height="6" rx="3" fill="#F5AE24" stroke="#8C5804" stroke-width="2"/>
+    <line x1="16" y1="24" x2="56" y2="30" stroke="#B37008" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="16,28 10,40 22,40" fill="#E6534E" stroke="#8F221E" stroke-width="2"/>
+    <polygon points="56,34 50,46 62,46" fill="#2882E6" stroke="#1555A3" stroke-width="2"/>
+  </svg>`,
+  // 大屏 紅藍錦旗講台
+  podium: `<svg viewBox="0 0 72 72" style="width:100%;height:100%;">
+    <circle cx="36" cy="36" r="28" fill="#EAF4FF"/>
+    <rect x="12" y="16" width="48" height="30" rx="5" fill="#28A965" stroke="#165934" stroke-width="2.6"/>
+    <polygon points="14,58 14,38 30,44" fill="#E6534E" stroke="#8F221E" stroke-width="2"/>
+    <polygon points="58,58 58,38 42,44" fill="#2882E6" stroke="#1555A3" stroke-width="2"/>
+    <text x="36" y="36" font-size="13" font-weight="900" fill="#FFF2C2" text-anchor="middle">PK</text>
+  </svg>`,
+  // 雙人 雙盾牌對決
+  shields: `<svg viewBox="0 0 72 72" style="width:100%;height:100%;">
+    <circle cx="36" cy="36" r="28" fill="#EAFAF0"/>
+    <path d="M14,20 H34 V36 C34,46 24,54 24,54 C24,54 14,46 14,36 Z" fill="#E6534E" stroke="#8F221E" stroke-width="2.4"/>
+    <path d="M38,20 H58 V36 C58,46 48,54 48,54 C48,54 38,46 38,36 Z" fill="#2882E6" stroke="#1555A3" stroke-width="2.4"/>
+    <text x="24" y="38" font-size="13" font-weight="900" fill="#FFF" text-anchor="middle">A</text>
+    <text x="48" y="38" font-size="13" font-weight="900" fill="#FFF" text-anchor="middle">B</text>
+  </svg>`
+};
+
+/* ============================================================================
+   2. safeStorage、安全音效 Web Audio、五彩紙花與 5 張雷射閃卡收集冊系統
+   ============================================================================ */
+const safeStorage = (() => {
+  const mem = {};
+  return {
+    get(key) {
+      try { return window.localStorage.getItem(key); }
+      catch (e) { return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null; }
+    },
+    set(key, val) {
+      try { window.localStorage.setItem(key, String(val)); }
+      catch (e) { mem[key] = String(val); }
+    }
+  };
+})();
+
+let repMode = 'blocks';
+let soundOn = true;
+let audioCtx = null;
+let explodeThousand = false;
+
+function playSfx(type) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const tone = (freq, start, dur, wave, vol) => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = wave || 'sine';
+      osc.frequency.setValueAtTime(freq, now + start);
+      gain.gain.setValueAtTime(vol || 0.11, now + start);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + start); osc.stop(now + start + dur);
+    };
+    if (type === 'flip') tone(540, 0, 0.08, 'triangle', 0.1);
+    else if (type === 'place') tone(700, 0, 0.1, 'sine', 0.13);
+    else if (type === 'alert') { tone(260, 0, 0.13, 'sawtooth', 0.09); tone(210, 0.13, 0.16, 'sawtooth', 0.09); }
+    else if (type === 'win') { tone(523, 0, 0.11, 'triangle', 0.13); tone(659, 0.1, 0.11, 'triangle', 0.13); tone(784, 0.21, 0.24, 'triangle', 0.15); }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('soundTxt').textContent = soundOn ? '🔊 音效' : '🔇 靜音';
+  if (soundOn) playSfx('flip');
+}
+
+function setFontSize(sz) {
+  playSfx('flip');
+  document.documentElement.setAttribute('data-font', sz);
+  document.querySelectorAll('.font-btn').forEach(b => b.classList.toggle('active', b.dataset.fs === sz));
+  safeStorage.set('nc_font_v9', sz);
+}
+
+function loadSavedFont() {
+  const saved = safeStorage.get('nc_font_v9');
+  if (saved && ['sm', 'md', 'lg'].includes(saved)) {
+    document.documentElement.setAttribute('data-font', saved);
+    document.querySelectorAll('.font-btn').forEach(b => b.classList.toggle('active', b.dataset.fs === saved));
+  }
+}
+
+/* ✨ 5 張雷射閃卡定義與儲存 */
+const HOLO_CARDS = [
+  { id: 'c1', icon: '🌟', name: '千格魔法師卡', cond: '完成 Step 1 位
